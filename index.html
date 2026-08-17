@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Expansion Showdown — Cowboy Quiz</title>
+<style>
+  :root{
+    --ink:#2a160b;
+    --sand:#f3d8a2;
+    --paper:#f8edcf;
+    --wood1:#7d3f1e;
+    --wood2:#5f2e15;
+    --red:#c63225;
+    --gold:#f3b62e;
+    --sky1:#f7b267;
+    --sky2:#e76f51;
+    --sky3:#8f3b45;
+    --green:#6b7b3d;
+    --cream:#fff6da;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font-family: Georgia, "Times New Roman", serif;
+    color:var(--ink);
+    overflow:hidden;
+    background:
+      linear-gradient(to bottom, var(--sky1) 0 38%, var(--sky2) 38% 63%, #c26b3d 63% 64%, #b16b3e 64% 100%);
+    user-select:none;
+    cursor:none;
+  }
+  .target::before{
+    content:"";
+    position:absolute;
+    width:78%;
+    height:42%;
+    left:11%;
+    top:29%;
+    border-radius:10px;
+    background:rgba(47,22,10,.72);
+    border:3px solid rgba(255,239,186,.88);
+    box-shadow:0 3px 0 rgba(45,20,8,.45);
+    z-index:-1;
+  }
+
+  /* pixel-ish desert backdrop */
+  .sun{
+    position:fixed; width:170px; height:170px; border-radius:50%;
+    background:#ffd36e; top:65px; left:8vw; opacity:.95;
+    box-shadow:0 0 0 9px rgba(255,211,110,.12);
+  }
+  .mesa{
+    position:fixed; bottom:0; left:0; right:0; height:34vh;
+    background:
+      linear-gradient(155deg, transparent 0 19%, #8a4b2c 19% 26%, transparent 26% 100%),
+      linear-gradient(205deg, transparent 0 30%, #7c3d27 30% 39%, transparent 39% 100%),
+      linear-gradient(#9f5934,#8c4a2d);
+    clip-path:polygon(0 35%,12% 35%,17% 14%,27% 14%,31% 33%,46% 33%,51% 9%,63% 9%,67% 27%,81% 27%,86% 17%,96% 17%,100% 35%,100% 100%,0 100%);
+    opacity:.9;
+  }
+  .ground{
+    position:fixed; left:0; right:0; bottom:0; height:22vh;
+    background:
+      radial-gradient(circle at 15% 35%, rgba(65,35,20,.3) 0 2px, transparent 3px),
+      radial-gradient(circle at 72% 60%, rgba(65,35,20,.28) 0 2px, transparent 3px),
+      #c89056;
+    background-size:90px 60px,110px 80px,auto;
+    border-top:5px solid rgba(82,42,22,.45);
+  }
+
+  .cactus{
+    position:fixed; bottom:18vh; width:24px; height:110px; background:#526c39;
+    border:5px solid #314626; z-index:0;
+    image-rendering:pixelated;
+  }
+  .cactus:before,.cactus:after{
+    content:""; position:absolute; width:35px; height:16px; background:#526c39; border:5px solid #314626;
+  }
+  .cactus:before{left:-35px; top:45px; border-right:0}
+  .cactus:after{left:18px; top:25px; border-left:0}
+  .cactus.one{left:5vw; transform:scale(.9)}
+  .cactus.two{right:6vw; transform:scale(1.2)}
+
+  .hud{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%);
+    width:min(1100px,94vw); display:flex; align-items:center; justify-content:space-between;
+    z-index:10; gap:14px;
+  }
+  .wood{
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 4px, rgba(0,0,0,.05) 4px 8px),
+      linear-gradient(90deg,var(--wood1),var(--wood2),var(--wood1));
+    border:4px solid #3b1d0f; color:var(--cream);
+    box-shadow:0 6px 0 #32170b, 0 10px 16px rgba(0,0,0,.25);
+  }
+  .brand{
+    padding:10px 18px; transform:rotate(-1deg); font-family:Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    letter-spacing:1.2px; font-size:clamp(20px,3vw,34px); text-transform:uppercase;
+  }
+  .stats{display:flex; gap:10px; align-items:center}
+  .stat{padding:8px 12px; min-width:92px; text-align:center; font-weight:bold; font-size:16px}
+  .stat strong{display:block;font-size:23px;color:#ffd56a}
+
+  .main{
+    position:relative; z-index:2; height:100%; display:flex; flex-direction:column;
+    align-items:center; padding-top:100px;
+  }
+
+  .wanted{
+    width:min(860px,86vw); min-height:170px; padding:18px 28px 22px;
+    background:
+      linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.03)),
+      #f4ddb0;
+    border:4px solid #4d2b17;
+    box-shadow:0 7px 0 rgba(77,43,23,.55), 0 16px 26px rgba(0,0,0,.23);
+    text-align:center; position:relative; transform:rotate(.25deg);
+  }
+  .wanted:before,.wanted:after{
+    content:"★"; position:absolute; top:10px; color:#70401f; font-size:24px;
+  }
+  .wanted:before{left:18px}.wanted:after{right:18px}
+  .wanted h2{
+    margin:0; font-family:Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    letter-spacing:2px; font-size:25px; text-transform:uppercase;
+  }
+  .instruction{font-size:15px; margin:3px 0 10px; font-style:italic}
+  .expression{
+    min-height:66px; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(27px,4vw,48px); font-weight:normal; padding:4px 10px;
+  }
+  .frac{
+    display:inline-grid; grid-template-rows:auto 2px auto; vertical-align:middle; margin:0 .12em;
+    line-height:1; text-align:center;
+  }
+  .frac .bar{background:currentColor; min-width:1.2em; height:2px; margin:2px 0}
+
+  .targets{
+    width:min(1180px,96vw); display:grid; grid-template-columns:repeat(4,1fr); gap:22px;
+    margin-top:30px; align-items:end;
+  }
+  .target-wrap{position:relative; height:280px; display:flex; align-items:flex-end; justify-content:center}
+  .post{
+    position:absolute; bottom:0; width:24px; height:145px;
+    background:linear-gradient(90deg,#6f3518,#a0562a,#5d2d14);
+    border:3px solid #3c1d0e;
+  }
+  .target{
+    width:205px; height:205px; border-radius:50%; border:10px solid #6e351a;
+    background:
+      radial-gradient(circle, #7a241c 0 13%, #f1d27b 14% 28%, #b62f24 29% 44%, #f6e1a0 45% 61%, #9a2a21 62% 78%, #e9c46a 79% 100%);
+    box-shadow:inset 0 0 0 4px #3c1c10, 0 8px 0 #49220f, 0 13px 25px rgba(0,0,0,.3);
+    display:flex; align-items:center; justify-content:center; padding:25px;
+    text-align:center; color:#fff8df; font-weight:900; font-size:20px; line-height:1.08;
+    text-shadow:
+      -2px -2px 0 #2a150b,
+       2px -2px 0 #2a150b,
+      -2px  2px 0 #2a150b,
+       2px  2px 0 #2a150b,
+       0 3px 4px rgba(0,0,0,.75);
+    position:relative; z-index:2; transition:transform .12s ease, filter .12s ease;
+    cursor:none;
+  }
+  .target:hover{transform:scale(1.04) rotate(-1deg); filter:brightness(1.05)}
+  .target:active{transform:scale(.97)}
+  .target.hit{animation:hit .5s ease}
+  .target.miss{animation:miss .52s ease}
+  @keyframes hit{
+    0%{transform:scale(1)}
+    22%{transform:scale(1.12) rotate(4deg)}
+    45%{transform:scale(.96) rotate(-4deg)}
+    100%{transform:scale(1)}
+  }
+  @keyframes miss{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-10px) rotate(-2deg)}
+    40%{transform:translateX(10px) rotate(2deg)}
+    60%{transform:translateX(-7px)}
+    80%{transform:translateX(7px)}
+  }
+  .bullet-hole{
+    position:absolute; width:18px; height:18px; border-radius:50%;
+    background:#201008; box-shadow:0 0 0 4px rgba(56,25,11,.4), inset 0 0 4px #000;
+    transform:translate(-50%,-50%); pointer-events:none; z-index:4;
+  }
+  .bullet-hole:before,.bullet-hole:after{
+    content:""; position:absolute; width:25px; height:2px; background:#3b1c0d;
+    left:-4px; top:8px; transform:rotate(35deg); opacity:.8;
+  }
+  .bullet-hole:after{transform:rotate(-35deg)}
+
+  .feedback{
+    position:fixed; left:50%; bottom:25px; transform:translateX(-50%) translateY(20px);
+    padding:10px 20px; border:4px solid #3b1d0e; background:#f6e1b8; color:#2a160b;
+    font-weight:bold; font-size:18px; z-index:20; opacity:0; transition:.18s ease;
+    box-shadow:0 7px 0 rgba(59,29,14,.6);
+  }
+  .feedback.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .feedback.correct{background:#d9e8a9}
+  .feedback.wrong{background:#f2b3a5}
+
+  .flash{
+    position:fixed; width:50px; height:50px; border-radius:50%;
+    background:radial-gradient(circle,#fff 0 15%,#ffd23f 16% 42%,#f77f00 43% 65%,transparent 66%);
+    transform:translate(-50%,-50%) scale(0); pointer-events:none; z-index:90;
+  }
+  .flash.fire{animation:flash .22s ease-out}
+  @keyframes flash{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+
+  .tracer{
+    position:fixed; height:3px; background:linear-gradient(90deg,#fff8, #ffd34e, transparent);
+    transform-origin:left center; z-index:80; pointer-events:none; opacity:0;
+  }
+  .tracer.fire{animation:trace .2s ease-out}
+  @keyframes trace{0%{opacity:1}100%{opacity:0}}
+
+  .gun-cursor{
+    position:fixed; width:58px; height:38px; pointer-events:none; z-index:100;
+    transform:translate(4px,-11px) rotate(-8deg);
+    filter:drop-shadow(2px 3px 1px rgba(0,0,0,.35));
+  }
+  .gun-cursor svg{width:100%;height:100%;overflow:visible}
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(45,20,8,.72);
+    display:flex; align-items:center; justify-content:center; z-index:200;
+    cursor:default;
+  }
+  .panel{
+    width:min(720px,90vw); background:#f4ddb0; border:6px solid #4a2815;
+    box-shadow:0 12px 0 #2a150b, 0 25px 40px rgba(0,0,0,.45);
+    padding:28px; text-align:center;
+  }
+  .panel h1,.panel h2{
+    font-family:Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    text-transform:uppercase; letter-spacing:2px; margin:0 0 12px;
+  }
+  .panel h1{font-size:48px}
+  .panel p{font-size:18px;line-height:1.45}
+  .start-btn,.small-btn{
+    border:4px solid #3c1d0e; background:linear-gradient(#d83d2d,#a5241b); color:#fff6da;
+    font-family:Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    text-transform:uppercase; letter-spacing:1px; padding:12px 26px; font-size:22px;
+    box-shadow:0 6px 0 #4b1a12; cursor:pointer;
+  }
+  .start-btn:active,.small-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #4b1a12}
+  .small-btn{font-size:15px;padding:7px 12px}
+
+  .controls{
+    position:fixed; right:16px; bottom:14px; z-index:30; display:flex; gap:8px;
+  }
+
+  .summary-list{
+    text-align:left; max-height:210px; overflow:auto; background:#fff4d8; padding:10px 15px;
+    border:3px solid #6c4227; margin:14px 0;
+  }
+  .summary-list li{margin:6px 0}
+
+  .badge{
+    display:inline-grid; place-items:center; width:72px; height:72px;
+    background:#f3b62e; clip-path:polygon(50% 0,61% 25%,88% 12%,76% 39%,100% 50%,76% 61%,88% 88%,61% 75%,50% 100%,39% 75%,12% 88%,24% 61%,0 50%,24% 39%,12% 12%,39% 25%);
+    font-weight:bold; margin-bottom:8px;
+  }
+
+  @media (max-width:900px){
+    .targets{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:18px}
+    .target-wrap{height:190px}
+    .target{width:150px;height:150px;font-size:16px;border-width:7px}
+    .post{height:90px}
+    .wanted{min-height:135px}
+    .main{padding-top:90px}
+  }
+</style>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(','\\)']],
+    displayMath: [['\\[','\\]']]
+  },
+  chtml: { scale: 1.08 }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+</head>
+<body>
+<div class="sun"></div>
+<div class="mesa"></div>
+<div class="ground"></div>
+<div class="cactus one"></div>
+<div class="cactus two"></div>
+
+<div class="hud">
+  <div class="brand wood">Expansion Showdown</div>
+  <div class="stats">
+    <div class="stat wood">Score<strong id="score">0</strong></div>
+    <div class="stat wood">Streak<strong id="streak">0</strong></div>
+    <div class="stat wood">Round<strong id="round">0/20</strong></div>
+  </div>
+</div>
+
+<main class="main">
+  <section class="wanted">
+    <h2>Wanted: the best expansion method</h2>
+    <div class="instruction">Shoot the target naming the BEST method for the expression.</div>
+    <div id="expression" class="expression">Ready?</div>
+  </section>
+
+  <section class="targets">
+    <div class="target-wrap"><div class="post"></div><button class="target" data-method="simple">Simple<br>distributivity</button></div>
+    <div class="target-wrap"><div class="post"></div><button class="target" data-method="double">Double<br>distributivity</button></div>
+    <div class="target-wrap"><div class="post"></div><button class="target" data-method="difference">Difference of<br>two squares</button></div>
+    <div class="target-wrap"><div class="post"></div><button class="target" data-method="square">Perfect square<br>expansion</button></div>
+  </section>
+</main>
+
+<div id="feedback" class="feedback"></div>
+<div id="flash" class="flash"></div>
+<div id="tracer" class="tracer"></div>
+
+<div id="gun" class="gun-cursor" aria-hidden="true">
+  <svg viewBox="0 0 100 60">
+    <path d="M7 22 L59 22 L71 14 L94 16 L94 29 L69 30 L60 36 L47 36 L41 55 L27 55 L30 35 L7 34 Z"
+          fill="#35251d" stroke="#17100c" stroke-width="4"/>
+    <rect x="14" y="26" width="45" height="5" fill="#8e8e8e"/>
+    <path d="M31 35 L50 35 L43 55 L27 55 Z" fill="#7b3e1f" stroke="#27140c" stroke-width="3"/>
+    <circle cx="68" cy="25" r="5" fill="#bbb" stroke="#222" stroke-width="2"/>
+  </svg>
+</div>
+
+<div class="controls">
+  <button id="musicBtn" class="small-btn">Music: ON</button>
+  <button id="soundBtn" class="small-btn">SFX: ON</button>
+  <button id="restartBtn" class="small-btn">Restart</button>
+</div>
+
+<div id="startOverlay" class="overlay">
+  <div class="panel">
+    <div class="badge">★</div>
+    <h1>Expansion Showdown</h1>
+    <p>
+      A quick-draw quiz on expansion methods.<br>
+      For each algebraic expression, <strong>shoot the target</strong> showing the best method.
+      Special identities beat ordinary double distributivity when they apply.
+    </p>
+    <button id="startBtn" class="start-btn">Draw!</button>
+  </div>
+</div>
+
+<div id="endOverlay" class="overlay" style="display:none">
+  <div class="panel">
+    <div class="badge">★</div>
+    <h2>Showdown complete</h2>
+    <p id="finalScore"></p>
+    <div id="misses"></div>
+    <button id="playAgainBtn" class="start-btn">Ride Again</button>
+  </div>
+</div>
+
+<script>
+const METHODS = {
+  simple: "Simple distributivity",
+  double: "Double distributivity",
+  difference: "Difference of two squares",
+  square: "Perfect square expansion"
+};
+
+// Deliberately includes powers, negatives, fractions, and disguised identities.
+const pool = [
+  // simple distributivity
+  {q:String.raw`\(3x(2x-5)\)`, a:"simple"},
+  {q:String.raw`\(-4a(a+3b)\)`, a:"simple"},
+  {q:String.raw`\(2x^2(3x-4)\)`, a:"simple"},
+  {q:String.raw`\(-(5x+7)\)`, a:"simple"},
+  {q:String.raw`\(\dfrac{2}{3}x(9x^2-6x+3)\)`, a:"simple"},
+  {q:String.raw`\(-5a^2b(2ab-3b^2+4)\)`, a:"simple"},
+  {q:String.raw`\(7-3(2x-5)\)`, a:"simple"},
+
+  // ordinary double distributivity
+  {q:String.raw`\((2x-3)(x+4)\)`, a:"double"},
+  {q:String.raw`\((3x^2-4)(2x+5)\)`, a:"double"},
+  {q:String.raw`\((-5a^2+2b)(3a-4b^2)\)`, a:"double"},
+  {q:String.raw`\((4a^2b-3c)(2ab+5c)\)`, a:"double"},
+  {q:String.raw`\(\left(\dfrac{1}{2}x-3\right)(4x^2+2)\)`, a:"double"},
+  {q:String.raw`\((2x^2+3y)(5x-4y)\)`, a:"double"},
+  {q:String.raw`\((3a-2b)(a+5b)\)`, a:"double"},
+
+  // difference of two squares
+  {q:String.raw`\((x+8)(x-8)\)`, a:"difference"},
+  {q:String.raw`\((3x+5)(3x-5)\)`, a:"difference"},
+  {q:String.raw`\((2a^2+7b)(2a^2-7b)\)`, a:"difference"},
+  {q:String.raw`\((5x^2-3y)(5x^2+3y)\)`, a:"difference"},
+  {q:String.raw`\(\left(\dfrac{3}{2}x+4y\right)\left(\dfrac{3}{2}x-4y\right)\)`, a:"difference"},
+  {q:String.raw`\((7a^3+b^2)(7a^3-b^2)\)`, a:"difference"},
+
+  // perfect square expansions — written as products
+  {q:String.raw`\((x+6)(x+6)\)`, a:"square"},
+  {q:String.raw`\((2x-5)(2x-5)\)`, a:"square"},
+  {q:String.raw`\((3a+2b)(3a+2b)\)`, a:"square"},
+  {q:String.raw`\((4x^2-3y)(4x^2-3y)\)`, a:"square"},
+  {q:String.raw`\(\left(\dfrac{1}{2}x+3\right)\left(\dfrac{1}{2}x+3\right)\)`, a:"square"},
+  {q:String.raw`\((5a^2b-2c)(5a^2b-2c)\)`, a:"square"}
+];
+
+let questions = [];
+let index = 0;
+let score = 0;
+let streak = 0;
+let correct = 0;
+let locked = false;
+let soundOn = true;
+let musicOn = true;
+let missed = [];
+
+let musicCtx = null;
+let musicTimer = null;
+let musicStep = 0;
+
+function pluck(freq, when, duration=.20, volume=.045){
+  if(!musicCtx) return;
+  const osc = musicCtx.createOscillator();
+  const gain = musicCtx.createGain();
+  const filter = musicCtx.createBiquadFilter();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, when);
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1800, when);
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(volume, when + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+  osc.connect(filter); filter.connect(gain); gain.connect(musicCtx.destination);
+  osc.start(when); osc.stop(when + duration + .03);
+}
+
+function bass(freq, when){
+  if(!musicCtx) return;
+  const osc = musicCtx.createOscillator();
+  const gain = musicCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, when);
+  gain.gain.setValueAtTime(.0001, when);
+  gain.gain.exponentialRampToValueAtTime(.035, when+.01);
+  gain.gain.exponentialRampToValueAtTime(.0001, when+.28);
+  osc.connect(gain); gain.connect(musicCtx.destination);
+  osc.start(when); osc.stop(when+.3);
+}
+
+function scheduleWesternBar(){
+  if(!musicOn || !musicCtx) return;
+  // Original, simple "western" accompaniment: alternating bass + bright plucked chord tones.
+  const chords = [
+    {bass:110.00, notes:[220.00,277.18,329.63]}, // A
+    {bass:82.41,  notes:[164.81,207.65,246.94]}, // E
+    {bass:98.00,  notes:[196.00,246.94,293.66]}, // G-ish
+    {bass:110.00, notes:[220.00,277.18,329.63]}  // A
+  ];
+  const beat = .34;
+  const now = musicCtx.currentTime + .05;
+  for(let s=0;s<8;s++){
+    const chord = chords[Math.floor((musicStep+s)/2)%chords.length];
+    const t = now + s*beat;
+    if(s%2===0) bass(chord.bass, t);
+    chord.notes.forEach((f,i)=>pluck(f, t+.055+i*.025, .17, .024));
+  }
+  musicStep += 8;
+  musicTimer = setTimeout(scheduleWesternBar, beat*8*1000 - 70);
+}
+
+function startMusic(){
+  if(!musicOn) return;
+  if(!musicCtx) musicCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(musicCtx.state === "suspended") musicCtx.resume();
+  if(!musicTimer) scheduleWesternBar();
+}
+
+function stopMusic(){
+  if(musicTimer){ clearTimeout(musicTimer); musicTimer=null; }
+  if(musicCtx && musicCtx.state === "running") musicCtx.suspend();
+}
+const totalRounds = 20;
+
+const exprEl = document.getElementById("expression");
+const scoreEl = document.getElementById("score");
+const streakEl = document.getElementById("streak");
+const roundEl = document.getElementById("round");
+const feedbackEl = document.getElementById("feedback");
+const gunEl = document.getElementById("gun");
+const flashEl = document.getElementById("flash");
+const tracerEl = document.getElementById("tracer");
+const targets = [...document.querySelectorAll(".target")];
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function balancedRoundSet(){
+  // guarantee balanced representation: 5 of each method
+  const out=[];
+  Object.keys(METHODS).forEach(m=>{
+    out.push(...shuffle(pool.filter(x=>x.a===m)).slice(0,5));
+  });
+  return shuffle(out);
+}
+
+function startGame(){
+  questions = balancedRoundSet();
+  index=0; score=0; streak=0; correct=0; missed=[]; locked=false;
+  updateHUD();
+  document.getElementById("startOverlay").style.display="none";
+  document.getElementById("endOverlay").style.display="none";
+  startMusic();
+  showQuestion();
+}
+
+function showQuestion(){
+  if(index>=questions.length){ endGame(); return; }
+  locked=false;
+  clearTargetEffects();
+  exprEl.innerHTML=questions[index].q;
+  if(window.MathJax && MathJax.typesetPromise){
+    MathJax.typesetClear([exprEl]);
+    MathJax.typesetPromise([exprEl]);
+  }
+  roundEl.textContent=`${index+1}/${questions.length}`;
+}
+
+function updateHUD(){
+  scoreEl.textContent=score;
+  streakEl.textContent=streak;
+  roundEl.textContent=`${Math.min(index+1,totalRounds)}/${totalRounds}`;
+}
+
+function clearTargetEffects(){
+  targets.forEach(t=>{
+    t.classList.remove("hit","miss");
+    t.querySelectorAll(".bullet-hole").forEach(h=>h.remove());
+  });
+}
+
+function shootFX(x,y,target){
+  flashEl.style.left=x+"px"; flashEl.style.top=y+"px";
+  flashEl.classList.remove("fire"); void flashEl.offsetWidth; flashEl.classList.add("fire");
+
+  const gunRect=gunEl.getBoundingClientRect();
+  const sx=gunRect.left+45, sy=gunRect.top+18;
+  const dx=x-sx, dy=y-sy, dist=Math.hypot(dx,dy), angle=Math.atan2(dy,dx)*180/Math.PI;
+  tracerEl.style.left=sx+"px"; tracerEl.style.top=sy+"px";
+  tracerEl.style.width=dist+"px"; tracerEl.style.transform=`rotate(${angle}deg)`;
+  tracerEl.classList.remove("fire"); void tracerEl.offsetWidth; tracerEl.classList.add("fire");
+
+  const r=target.getBoundingClientRect();
+  const hole=document.createElement("span");
+  hole.className="bullet-hole";
+  hole.style.left=(x-r.left)+"px";
+  hole.style.top=(y-r.top)+"px";
+  target.appendChild(hole);
+
+  if(soundOn) gunSound();
+}
+
+function gunSound(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    const noise=ctx.createBufferSource();
+    const buffer=ctx.createBuffer(1,ctx.sampleRate*.09,ctx.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*(1-i/data.length);
+    noise.buffer=buffer;
+    noise.connect(gain);
+    osc.type="square"; osc.frequency.setValueAtTime(95,ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(45,ctx.currentTime+.08);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(.23,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.11);
+    noise.start(); osc.start(); osc.stop(ctx.currentTime+.11);
+    setTimeout(()=>ctx.close(),220);
+  }catch(e){}
+}
+
+function showFeedback(text, type){
+  feedbackEl.textContent=text;
+  feedbackEl.className=`feedback ${type} show`;
+  setTimeout(()=>feedbackEl.classList.remove("show"),900);
+}
+
+function choose(target, evt){
+  if(locked) return;
+  locked=true;
+  const choice=target.dataset.method;
+  const q=questions[index];
+  shootFX(evt.clientX,evt.clientY,target);
+
+  if(choice===q.a){
+    target.classList.add("hit");
+    streak++;
+    correct++;
+    const gain=100 + Math.min(streak-1,5)*20;
+    score+=gain;
+    showFeedback(`Bullseye! ${METHODS[q.a]}  +${gain}`, "correct");
+  }else{
+    target.classList.add("miss");
+    missed.push({q:q.q.replace(/\\\(|\\\)/g,""), answer:METHODS[q.a]});
+    streak=0;
+    score-=200;
+    const correctTarget=targets.find(t=>t.dataset.method===q.a);
+    setTimeout(()=>correctTarget.classList.add("hit"),180);
+    showFeedback(`Not this one — best method: ${METHODS[q.a]}`, "wrong");
+  }
+  updateHUD();
+  setTimeout(()=>{ index++; showQuestion(); updateHUD(); },1050);
+}
+
+function endGame(){
+  locked=true;
+  const pct=Math.round(correct/questions.length*100);
+  document.getElementById("finalScore").innerHTML=
+    `<strong>${correct}/${questions.length}</strong> correct (${pct}%)<br>Final score: <strong>${score}</strong>`;
+  const missBox=document.getElementById("misses");
+  if(missed.length===0){
+    missBox.innerHTML="<p><strong>Perfect round, sheriff.</strong> Every method identified correctly.</p>";
+  }else{
+    missBox.innerHTML=`<div class="summary-list"><strong>Review these:</strong><ul>${
+      missed.map(m=>`<li>${m.q} → <strong>${m.answer}</strong></li>`).join("")
+    }</ul></div>`;
+  }
+  document.getElementById("endOverlay").style.display="flex";
+}
+
+targets.forEach(t=>t.addEventListener("click",e=>choose(t,e)));
+
+document.addEventListener("mousemove",e=>{
+  gunEl.style.left=e.clientX+"px";
+  gunEl.style.top=e.clientY+"px";
+});
+document.addEventListener("mouseleave",()=>gunEl.style.opacity="0");
+document.addEventListener("mouseenter",()=>gunEl.style.opacity="1");
+
+document.getElementById("startBtn").addEventListener("click",startGame);
+document.getElementById("playAgainBtn").addEventListener("click",startGame);
+document.getElementById("restartBtn").addEventListener("click",startGame);
+document.getElementById("soundBtn").addEventListener("click",()=>{
+  soundOn=!soundOn;
+  document.getElementById("soundBtn").textContent=`SFX: ${soundOn?"ON":"OFF"}`;
+});
+
+document.getElementById("musicBtn").addEventListener("click",()=>{
+  musicOn=!musicOn;
+  document.getElementById("musicBtn").textContent=`Music: ${musicOn?"ON":"OFF"}`;
+  if(musicOn) startMusic(); else stopMusic();
+});
+</script>
+</body>
+</html>
